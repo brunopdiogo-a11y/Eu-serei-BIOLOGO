@@ -19,7 +19,7 @@ function studiedMinutes(id,start){return sessionsFor(id).filter(s=>!start||s.dat
 function countDone(id){const c=course(id);let count=0;for(let i=1;i<=c.lessons;i++)if(state.completed[id+':'+i])count++;return count;}
 function notify(text){const t=$('toast');t.textContent=text;t.style.display='block';clearTimeout(notify.timeout);notify.timeout=setTimeout(()=>t.style.display='none',3000);}
 function save(){state=writeState(state);render();scheduleCloudSync();}
-let notesHub=null;
+let notesHub=null,refreshCourseMaterial=null;
 const floatingNotes=$('view-notes'),notesHandle=$('notes-float-handle');
 const notesMinimize=$('notes-float-minimize'),notesClose=$('notes-float-close');
 let notesDrag=null;
@@ -164,7 +164,7 @@ function showCourse(c){
  const detail=$('course-detail');detail.classList.remove('hidden');detail.replaceChildren();
  const title=document.createElement('h2');title.textContent=c.icon+' '+c.title;detail.append(title);
   const intro=document.createElement('p');intro.className='muted';
-  intro.textContent='Importe o HTML da disciplina neste dispositivo. O material fica privado e o progresso de outras matérias é preservado.';
+  intro.textContent='Importe o HTML neste dispositivo. Com o Google Drive conectado, o material privado será sincronizado; o progresso permanece independente.';
   detail.append(intro);
   const status=document.createElement('p');status.className='feedback';status.textContent='Verificando sua biblioteca privada…';detail.append(status);
   const box=document.createElement('div');box.className='button-row';
@@ -172,18 +172,29 @@ function showCourse(c){
   open.addEventListener('click',()=>location.href='./ecologia-privada.html?course='+encodeURIComponent(c.id));
   const label=document.createElement('label');label.className='btn secondary file-label';label.textContent='⬆ Importar HTML completo';
   const input=document.createElement('input');input.type='file';input.accept='.html,text/html';input.hidden=true;label.append(input);
+  let materialEditing=false;
   input.addEventListener('change',async()=>{
    const file=input.files?.[0];if(!file)return;
+   materialEditing=true;
    status.textContent='Importando o material privado neste navegador…';
-   try{const mod=await import('./private-library.js');await mod.saveCourse(c.id,file);status.textContent='✅ Material importado neste dispositivo. Clique em Abrir disciplina.';open.disabled=false;}
+   try{const mod=await import('./private-library.js');await mod.saveCourse(c.id,file);status.textContent='✅ Material importado. A sincronização ocorrerá quando o Drive estiver conectado.';open.disabled=false;scheduleCloudSync(100);}
    catch(err){status.textContent='⚠️ '+err.message;}
-   input.value='';
+   input.value='';materialEditing=false;
   });
   const remove=document.createElement('button');remove.className='btn ghost';remove.textContent='Remover material deste dispositivo';
-  remove.addEventListener('click',async()=>{if(!confirm('Remover o HTML armazenado neste navegador? O progresso de estudo será mantido.'))return;const mod=await import('./private-library.js');await mod.removeCourse(c.id);open.disabled=true;status.textContent='Material removido deste dispositivo.';});
+  remove.addEventListener('click',async()=>{if(!confirm('Remover somente a cópia local? O progresso e a versão no Drive serão mantidos. Ao sincronizar, o material poderá ser baixado novamente.'))return;const mod=await import('./private-library.js');await mod.removeCourse(c.id);open.disabled=true;status.textContent='Material removido deste dispositivo.';});
   const plan=document.createElement('button');plan.className='btn ghost';plan.textContent='📅 Ver metas diárias';plan.addEventListener('click',()=>{navigate('planning');$('plan-course').value=c.id;fillPlan();});
   box.append(open,label,plan,remove);detail.append(box);
-  import('./private-library.js').then(m=>m.readCourse(c.id)).then(entry=>{open.disabled=!entry;status.textContent=entry?'✅ '+entry.name+' disponível apenas neste navegador.':'Importe o HTML completo que você baixou para começar.';}).catch(err=>{status.textContent='Biblioteca local indisponível: '+err.message;});
+  refreshCourseMaterial=async()=>{
+   if(materialEditing||!status.isConnected)return;
+   try{
+    const mod=await import('./private-library.js'),entry=await mod.readCourse(c.id);
+    if(materialEditing||!status.isConnected)return;
+    open.disabled=!entry;
+    status.textContent=entry?'✅ '+entry.name+' · disponível offline.':'Importe o HTML ou sincronize com o Google Drive.';
+   }catch(err){if(status.isConnected)status.textContent='Biblioteca local indisponível: '+err.message;}
+  };
+  void refreshCourseMaterial();
  detail.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function fillSelectors(){['plan-course','session-course'].forEach(id=>{const select=$(id);select.replaceChildren();courses.forEach(c=>{const op=document.createElement('option');op.value=c.id;op.textContent=c.icon+' '+c.title;select.append(op);});});}
@@ -504,6 +515,22 @@ async function initializeEntry(){
 }
 
 function syncStatus(message){gdStatus.textContent=message;}
+const libraryStatus=document.createElement('p');
+libraryStatus.className='feedback';libraryStatus.setAttribute('role','status');
+gdStatus.insertAdjacentElement('afterend',libraryStatus);
+let libraryBusy=false,libraryQueued=false;
+async function runMaterialSync(){
+ if(libraryBusy){libraryQueued=true;return;}
+ if(!autoSyncEnabled||!driveModule?.connected()||!navigator.onLine)return;
+ libraryBusy=true;libraryQueued=false;
+ libraryStatus.textContent='Verificando biblioteca privada…';
+ try{
+  const result=await driveModule.syncLibrary({onStatus:message=>libraryStatus.textContent=message});
+  libraryStatus.textContent='Biblioteca: '+result.available+' disciplina(s) disponível(is), '+result.uploaded+' enviada(s), '+result.downloaded+' baixada(s).'+(result.errors.length?' ⚠️ '+result.errors.join(' | '):'');
+  await refreshCourseMaterial?.();
+ }catch(error){libraryStatus.textContent='⚠️ Biblioteca não sincronizada: '+(error?.message||String(error));}
+ finally{libraryBusy=false;if(libraryQueued&&autoSyncEnabled)scheduleCloudSync(6000);}
+}
 function scheduleCloudSync(delay=2500){
  if(!autoSyncEnabled||!driveModule?.connected()||!navigator.onLine)return;
  queuedChanges=true;
@@ -528,6 +555,7 @@ async function runCloudSync(automatic=false){
   state=readState();render();fillPlan();
   syncStatus('✅ Google Drive: '+new Date(result.at).toLocaleString('pt-BR')+' · '+result.plans+' plano(s), '+result.sessions+' sessões, '+result.stages+' etapas concluídas. Sincronização automática ativa nesta sessão.');
   autoSyncEnabled=true;
+  void runMaterialSync();
   return true;
  }catch(err){
   syncStatus('⚠️ Não sincronizado: '+(err?.message||String(err))+' Dados locais preservados.');
@@ -547,7 +575,9 @@ gdConnect.addEventListener('click',async()=>{
   await driveModule.connectDrive(clientId);
   if(!nativeGoogleDrive)localStorage.setItem('eu-serei-biologo-google-client-id',clientId);
   gdSync.disabled=false;gdDisconnect.disabled=false;
-  syncStatus('✅ Conta autorizada. Clique em Sincronizar agora para iniciar a sincronização automática desta sessão.');
+  autoSyncEnabled=true;
+  syncStatus('✅ Conta autorizada. Iniciando sincronização automática.');
+  void runCloudSync(false);
  }catch(err){
   syncStatus('⚠️ '+(err?.message||String(err))+(nativeGoogleDrive?' Compare o pacote e SHA-1 exibidos acima com o cliente OAuth Android, confira o usuário de teste e o Google Play Services.':' Verifique as origens do cliente OAuth Web.'));
   gdSync.disabled=true;gdDisconnect.disabled=true;

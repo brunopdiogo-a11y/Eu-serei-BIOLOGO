@@ -245,4 +245,8 @@ export async function syncDrive(){
   return {at:syncAt,sessions:merged.sessions.length,plans:Object.keys(merged.plans).length,stages:Object.values(ecology?.complete||{}).filter(Boolean).length,disciplines:Object.keys(courses).length};
  }finally{syncBusy=false;}
 }
+export async function syncLibrary(options){
+ const {syncPrivateLibrary}=await import('./library-cloud.js');
+ return syncPrivateLibrary(request,options);
+}
 export function disconnectDrive(){token=null;expiry=0;tokenClient=null;}
