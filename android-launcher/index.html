@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7faf7"><title>Notificações inteligentes · EU SEREI BIOLOGO</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#263b2e;background:#f8faf8;color-scheme:light}*{box-sizing:border-box}
+html{scroll-padding-top:84px}body{margin:0;min-height:100dvh;min-height:100svh;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}.panel{max-width:540px;margin:auto}.safe-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;min-height:78px;padding-top:max(30px, env(safe-area-inset-top,0px));background:#f8faf8;border-bottom:1px solid #e3ebe4}.safe-header .back{display:inline-flex;align-items:center;min-height:48px;padding:12px 10px;border-radius:10px;margin-left:-10px;touch-action:manipulation}.safe-header .back:focus-visible{outline:2px solid #26754a;outline-offset:2px}.reminder-content{padding-top:14px}@supports not (padding-top:env(safe-area-inset-top)){.safe-header{padding-top:28px}}
+a{color:#27784d;text-decoration:none;font-size:13px;font-weight:700}
+h1{font-size:24px;letter-spacing:-.035em;margin:12px 0 7px}p{font-size:13px;line-height:1.55;color:#6b806e}h2{font-size:16px;margin:0 0 12px}
+.card{background:#fff;border:1px solid #e2eae4;border-radius:17px;padding:19px;margin-top:22px}
+button{background:#25764a;color:#fff;border:0;padding:12px 15px;border-radius:10px;font:700 13px system-ui;cursor:pointer}
+button.alt{background:#edf5ee;color:#306847}button.warn{background:#fff1ed;color:#975647}
+button:disabled{opacity:.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row button{flex:1}
+.field{display:grid;gap:7px;color:#496351;font-size:12px;font-weight:650;margin:17px 0}
+.field input,.field select{width:100%;min-width:0;background:#fff;border:1px solid #d9e6dc;border-radius:10px;padding:12px;color:#2d4834;font:14px system-ui}
+.check{display:flex;gap:10px;align-items:center;font-size:13px}.check input{width:19px;height:19px;accent-color:#25764a}
+.hint{background:#f1f7f2;color:#56735d;padding:12px;border-radius:10px;font-size:12px;line-height:1.5}
+.status{font-size:12px;color:#32774d;line-height:1.55;min-height:20px}.tiny{font-size:11px;color:#829587}.hidden{display:none!important}
+.badge{display:inline-block;padding:5px 8px;border-radius:8px;background:#edf5ef;color:#27754a;font-size:11px;font-weight:700}
+.weekly-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 15px}.weekly-day{display:grid;place-items:center;gap:4px;border:1px solid #dce7df;border-radius:9px;padding:8px 1px;font-size:11px;cursor:pointer}.weekly-day:has(input:checked){background:#dcf1e3;border-color:#378a56;color:#195c38;font-weight:750}.weekly-day input{accent-color:#267c4e;margin:0}.weekly-entry{border:1px solid #dce7df;border-radius:12px;padding:13px;margin:10px 0;background:#fff}.weekly-entry strong{font-size:14px}.weekly-entry p{margin:7px 0}.weekly-actions{display:flex;flex-wrap:wrap;gap:7px}.weekly-actions button{font-size:11px;padding:9px 10px}.weekly-help{font-size:11px;color:#657d6b}.weekly-empty{padding:18px;background:#f1f7f2;border-radius:12px;color:#637867;font-size:12px}.weekly-form-buttons{display:flex;gap:8px}.weekly-form-buttons button{flex:1}.legacy-settings{margin-top:22px;border-top:1px solid #e2ebe3;padding-top:15px}.legacy-settings summary{cursor:pointer;font-size:12px;color:#617a69;font-weight:700}</style></head><body><main class="panel">
+<header class="safe-header"><a class="back" href="./index.html#settings">← Voltar às configurações</a></header>
+<div class="reminder-content"><h1>🔔 Notificações inteligentes</h1>
+<p>As metas são definidas no Planejamento. Aqui você controla a cobrança e agenda o próximo lembrete do celular.</p>
+<section class="card">
+<div class="row" style="justify-content:space-between"><h2>⚙️ Cobrança inteligente</h2><span class="badge">Android</span></div>
+<label class="check"><input id="enabled" type="checkbox" checked> Ativar cobrança inteligente</label>
+<p class="hint">Configuração fixa: <strong>até 4 avisos</strong>, com intervalo de <strong>15 minutos</strong>. Não incomodar entre <strong>22h e 7h</strong>.</p>
+<label class="field" for="alert-mode">Modo de teste e dos compromissos antigos
+<select id="alert-mode">
+<option value="alarm">🔊 Alarme de estudo · som, vibração e aviso destacado</option>
+<option value="standard">🔔 Notificação comum · discreta</option>
+</select></label>
+<div class="row"><button type="button" class="alt" id="test-alarm">🔊 Testar alarme</button><button type="button" class="alt" id="weekly-permission">Permissões</button><button type="button" class="alt" id="full-screen-permission">Tela cheia</button></div>
+<p class="status" id="full-screen-status" role="status">Verificando autorização de tela cheia...</p>
+<p class="tiny">O modo alarme toca repetidamente por até 45 segundos e pode abrir uma tela de estudo quando o Android permitir. Com a tela desbloqueada, o sistema pode mostrar apenas um aviso destacado.</p>
+<section id="weekly-schedule">
+<h2 style="margin:20px 0 8px">📅 Minha agenda semanal</h2>
+<p class="tiny">Defina vários horários, com dias da semana, disciplina e tipo de aviso próprios. Cada compromisso terá até quatro cobranças de 15 em 15 minutos.</p>
+<div id="weekly-items" aria-live="polite"><p class="weekly-empty">Nenhum horário semanal cadastrado.</p></div>
+<div class="hint" id="weekly-editor">
+<strong id="weekly-editor-title">➕ Novo horário</strong>
+<label class="field" for="weekly-course">Disciplina
+<select id="weekly-course"><option value="Ecologia Vegetal">🌿 Ecologia Vegetal</option><option value="Sensoriamento Remoto">🛰️ Sensoriamento Remoto</option><option value="Inventariamento de Flora">🌳 Inventariamento de Flora</option></select></label>
+<label class="field" for="weekly-mode">Tipo de lembrete
+<select id="weekly-mode"><option value="alarm">🔊 Alarme com som e vibração</option><option value="standard">🔔 Notificação discreta</option></select></label>
+<label class="field" for="weekly-time">Horário
+<input type="time" id="weekly-time" value="08:30" min="07:00" max="21:59"></label>
+<strong style="font-size:12px">Dias da semana</strong>
+<div class="weekly-days" id="weekly-days">
+<label class="weekly-day"><input type="checkbox" value="1" checked>Seg</label>
+<label class="weekly-day"><input type="checkbox" value="2" checked>Ter</label>
+<label class="weekly-day"><input type="checkbox" value="3" checked>Qua</label>
+<label class="weekly-day"><input type="checkbox" value="4" checked>Qui</label>
+<label class="weekly-day"><input type="checkbox" value="5" checked>Sex</label>
+<label class="weekly-day"><input type="checkbox" value="6">Sáb</label>
+<label class="weekly-day"><input type="checkbox" value="0">Dom</label>
+</div>
+<div class="weekly-form-buttons"><button id="weekly-save" type="button">Salvar horário</button><button id="weekly-reset" class="alt" type="button">Limpar</button></div>
+<p id="weekly-feedback" class="status" role="status"></p>
+</div></section>
+<details class="legacy-settings" id="legacy-settings"><summary>Compromisso antigo (agendamento único/diário)</summary>
+<p class="tiny">Compromissos criados antes desta agenda permanecem separados. Para evitar cobranças duplicadas, cancele o compromisso antigo após cadastrar os novos horários.</p>
+<label class="field" for="reminder-course">Disciplina do compromisso
+<select id="reminder-course"><option value="ecologia-vegetal">🌿 Ecologia Vegetal</option><option value="sensoriamento">🛰️ Sensoriamento Remoto</option><option value="inventariamento">🌳 Inventariamento de Flora</option></select></label>
+<label class="field" for="reminder-repeat">Repetir compromisso
+<select id="reminder-repeat">
+<option value="daily" selected>🔁 Todos os dias, no mesmo horário</option>
+<option value="once">📅 Somente uma vez</option>
+</select></label>
+<p class="tiny">No modo diário, cada dia terá até quatro avisos a cada 15 minutos. Ao confirmar o início do estudo, os avisos do dia param, mas o compromisso de amanhã continua.</p>
+<label class="field" for="reminder-time">Quando lembrar?
+<input id="reminder-time" type="datetime-local"></label>
+<div class="row"><button id="schedule">Agendar lembrete</button><button id="permission" class="alt">Permissões</button></div>
+<p id="reminder-status" class="status" role="status">Nenhum compromisso agendado.</p>
+<div id="active-reminder" class="hidden">
+  <div class="hint" id="recurrence-explanation">Os avisos continuam até você confirmar o início ou atingir o limite de quatro notificações.</div>
+  <div class="row" style="margin-top:12px"><button id="study-now">▶ Estudar agora</button><button class="alt" id="snooze">Adiar 15 min</button></div>
+  <div class="row" style="margin-top:9px"><button class="alt" id="done">✅ Já iniciei o estudo</button><button class="warn" id="cancel">Cancelar</button></div>
+</div>
+</details>
+<p class="tiny">Os avisos são locais ao celular. O Android pode atrasar alarmes quando houver restrição de bateria ou de horários exatos.</p>
+</section></div></main><script src="capacitor.js"></script><script src="main.js"></script></body></html>

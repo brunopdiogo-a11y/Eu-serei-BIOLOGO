@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fafbf9"><title>EU SEREI BIOLOGO</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="entry-pending">
+<section id="entry-gate" class="entry-gate" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+ <div class="entry-panel">
+  <div class="entry-logo" aria-hidden="true">🌿</div>
+  <div class="entry-eyebrow">SEU ESPAÇO DE APRENDIZAGEM</div>
+  <h1 id="entry-title">EU SEREI BIÓLOGO</h1>
+  <p class="entry-description">Seu conhecimento acompanha você, no celular e no computador.</p>
+  <div class="entry-status" role="status" aria-live="polite">
+   <span id="entry-status-icon" aria-hidden="true">☁️</span>
+   <div><strong id="entry-status-title">Verificando conexão…</strong>
+    <p id="entry-status-message">Consultando a internet e a autorização do Google Drive.</p></div>
+  </div>
+  <div class="entry-actions">
+   <button id="entry-connect" type="button" class="entry-btn primary" disabled>☁️ Conectar e sincronizar</button>
+   <button id="entry-offline" type="button" class="entry-btn offline">📖 Continuar offline</button>
+  </div>
+  <p class="entry-footnote">Seu progresso é salvo neste dispositivo. A sincronização do Google Drive é opcional e pode ser ativada depois em Configurações.</p>
+  <p id="entry-feedback" class="entry-feedback" role="alert"></p>
+ </div>
+</section>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon">🌿</span><span>EU SEREI BIOLOGO<small>Seu espaço de aprendizagem</small></span></div>
+  <nav class="nav" aria-label="Menu principal">
+    <button data-view="home" class="nav-link selected">🏠 <span>Início</span></button>
+    <button data-view="courses" class="nav-link">📚 <span>Disciplinas</span></button>
+    <button data-view="planning" class="nav-link">📅 <span>Planejamento</span></button>
+    <button data-view="questions" class="nav-link">🧠 <span>Questões</span></button>
+    <button data-view="progress" class="nav-link">📊 <span>Progresso</span></button>
+    <button data-view="notes" class="nav-link">📝 <span>Anotações</span></button>
+  </nav>
+  <div class="sidebar-foot">Pequenos passos, aprendizado constante.</div>
+</aside>
+<div class="content">
+<header class="topbar">
+  <div class="mobile-brand">🌿 <strong>EU SEREI BIOLOGO</strong></div>
+  <span class="top-label">Organize hoje, aprenda sempre.</span>
+  <button class="icon-button" id="settings-button" title="Configurações" aria-label="Abrir configurações">⚙️</button>
+</header>
+<main id="main" tabindex="-1">
+<section class="view visible" id="view-home">
+  <div class="home-intro">
+    <div class="eyebrow">SEU ESPAÇO DE APRENDIZAGEM</div>
+    <h1>Estude com clareza, avance todos os dias.</h1>
+    <p>Acompanhe seu progresso e mantenha seu ritmo de aprendizagem.</p>
+  </div>
+  <div class="section-header home-dashboard-heading"><h2>📊 Seu painel de estudos</h2><span class="home-swipe-hint">Deslize para explorar <span aria-hidden="true">→</span></span></div>
+  <div class="home-carousel-shell">
+    <button type="button" class="home-carousel-arrow home-carousel-prev" id="home-carousel-prev" aria-label="Ver cartões anteriores" aria-controls="home-dashboard" hidden>‹</button>
+    <div class="home-carousel" id="home-dashboard" aria-label="Indicadores do planejamento, navegue horizontalmente" tabindex="0"></div>
+    <button type="button" class="home-carousel-arrow home-carousel-next" id="home-carousel-next" aria-label="Ver próximos cartões" aria-controls="home-dashboard" hidden>›</button>
+  </div>
+  <div class="home-carousel-dots" id="home-dashboard-dots" aria-label="Indicador do card atual"></div>
+  <div class="section-header"><h2>🔔 Para você hoje</h2></div>
+  <div id="home-alerts" class="notice-list"></div>
+</section>
+<section class="view" id="view-courses">
+  <div class="page-heading"><div class="eyebrow">BIBLIOTECA</div><h1>📚 Disciplinas</h1><p>Todo o conteúdo organizado em um só lugar. Começaremos por Ecologia Vegetal.</p></div>
+  <div id="course-cards" class="course-grid"></div>
+  <div id="course-detail" class="card hidden"></div>
+</section>
+<section class="view" id="view-planning">
+  <div class="page-heading"><div class="eyebrow">SEU RITMO</div><h1>📅 Meu Planejamento</h1><p>Defina metas possíveis, acompanhe o tempo dedicado e reajuste seu cronograma sem culpa.</p></div>
+  <div id="plan-summary" class="metrics"></div>
+  <div class="two-col">
+    <section class="card"><h2>🎯 Metas por disciplina</h2><p class="muted">Escolha a matéria e estabeleça quando deseja estudar.</p>
+      <form id="plan-form" class="form-grid">
+        <label>Disciplina<select id="plan-course" required></select></label>
+        <label>Data de início<input id="plan-start" type="date" required></label>
+        <label>Prazo para conclusão<input id="plan-end" type="date" required></label>
+        
+        <label>Minutos por sessão<input id="plan-minutes" type="number" min="5" max="240" step="5" value="30" required></label>
+        <label>Meta de aulas<input id="plan-lessons" type="number" min="1" max="100" value="6" required></label>
+        <button type="submit" class="btn primary full-line">Salvar planejamento</button>
+      </form>
+      <p id="plan-feedback" class="feedback" role="status"></p>
+    </section>
+    <section class="card"><h2>⏱️ Tempo de estudo</h2><p class="muted">Registre sessões reais. O cronômetro pausa quando a página fica em segundo plano.</p>
+      <label class="field">Disciplina<select id="session-course"></select></label>
+      <label class="field">Atividade<select id="session-type"><option value="reading">📖 Leitura</option><option value="questions">🧠 Questões</option><option value="review">🔁 Revisão</option></select></label>
+      <div id="timer" class="timer">00:00:00</div>
+      <div class="button-row"><button id="timer-toggle" class="btn primary">▶ Iniciar</button><button id="timer-reset" class="btn ghost" disabled>↺ Zerar</button></div>
+      <p id="timer-feedback" class="feedback"></p>
+      <details class="manual"><summary>➕ Registrar sessão manualmente</summary>
+        <form id="manual-form" class="form-grid">
+          <label>Data<input id="manual-date" type="date" required></label><label>Minutos<input id="manual-minutes" type="number" min="1" max="720" required></label>
+          <button class="btn secondary full-line" type="submit">Adicionar tempo</button>
+        </form>
+      </details>
+    </section>
+  </div>
+  <section class="card"><div class="section-header compact"><div><h2>🗓️ Visão das disciplinas</h2><p class="muted">Dias restantes e metas diárias calculados pelo prazo definido em cada disciplina.</p></div></div><div id="plan-list"></div></section>
+
+  <section class="card"><h2>🕘 Sessões recentes</h2><div id="sessions-list"></div></section>
+</section>
+<section class="view" id="view-questions">
+  <div class="page-heading"><div class="eyebrow">APRENDER ATIVAMENTE</div><h1>🧠 Questões</h1><p>Questões, flashcards, simulados e revisão de erros ficarão juntos nesta área.</p></div>
+  <div class="card"><h2>Preparando seu banco de questões</h2><p class="muted">Importaremos as questões reais de Ecologia Vegetal depois de validar o funcionamento da plataforma. Por enquanto, não exibiremos desempenho fictício.</p></div>
+  <div class="feature-grid"><div class="feature">📝 <strong>Exercícios</strong><small>Questões por aula e tema</small></div><div class="feature">🗂️ <strong>Flashcards</strong><small>Recuperação ativa</small></div><div class="feature">🎓 <strong>Simulados</strong><small>Avaliações completas</small></div><div class="feature">🔁 <strong>Meus erros</strong><small>Revisar dificuldades</small></div></div>
+</section>
+<section class="view" id="view-progress">
+  <div class="page-heading"><div class="eyebrow">ACOMPANHAMENTO</div><h1>📊 Meu Progresso</h1><p>Seu desenvolvimento baseado exclusivamente no que você registrar.</p></div>
+  <div id="progress-metrics" class="metrics"></div>
+  <section class="card"><h2>📚 Evolução por disciplina</h2><div id="progress-courses"></div></section>
+</section>
+<section class="view" id="view-notes">
+  <div class="page-heading notes-float-handle" id="notes-float-handle" title="Segure aqui e arraste o caderno"><div><div class="eyebrow">SEU CADERNO DE ESTUDOS · ARRASTE PARA MOVER</div><h1>📝 Anotações</h1></div><div class="notes-float-controls"><button type="button" id="notes-float-minimize" aria-label="Recolher caderno" title="Recolher sem perder alterações">−</button><button type="button" id="notes-float-close" aria-label="Ocultar caderno" title="Ocultar">✕</button></div></div>
+  <section class="card">
+    <div class="notes-toolbar">
+      <label class="field">Disciplina<select id="notes-course-filter"><option value="">Todas as disciplinas</option></select></label>
+      <label class="field">Pesquisar anotações<input type="search" id="notes-search" placeholder="Pesquisar palavra, trecho ou anotação..."></label>
+    </div>
+    <p class="muted" id="notes-summary"></p>
+    <div class="notes-collection" id="notes-collection"></div>
+    <p class="feedback" id="notes-feedback" role="status"></p>
+  </section>
+  <section class="card" id="notes-editor" hidden>
+    <h2>✎ Editar anotação</h2>
+    <p class="muted" id="notes-editor-origin"></p>
+    <blockquote id="notes-editor-excerpt" class="notes-excerpt"></blockquote>
+    <label class="field">Sua anotação<textarea id="notes-editor-text" rows="5" maxlength="5000"></textarea></label>
+    <div class="button-row"><button class="btn primary" id="notes-editor-save" type="button">Salvar alterações</button><button class="btn ghost" id="notes-editor-cancel" type="button">Cancelar</button></div>
+  </section>
+</section>
+<section class="view" id="view-settings">
+  <div class="page-heading"><div class="eyebrow">PREFERÊNCIAS</div><h1>⚙️ Configurações</h1><p>Gerencie seus dados e acompanhe a futura sincronização entre dispositivos.</p></div>
+  <section class="card" id="settings-notifications"><h2>🔔 Notificações inteligentes</h2>
+    <p class="muted">Ajuste as cobranças do aplicativo aqui. O Planejamento continua responsável apenas pelas metas, datas e ritmo de cada disciplina.</p>
+    <label class="switch-line"><span><strong>Avisos de metas e prazos</strong><small>Exibe o panorama do planejamento na tela inicial.</small></span><input id="inapp-alerts" type="checkbox"></label>
+    <div class="plan-row" style="margin-top:12px"><strong>📱 Cobrança inteligente no Android</strong>
+      <p class="muted">Até <strong>4 avisos</strong> por compromisso, repetidos a cada <strong>15 minutos</strong>, sem cobranças entre <strong>22h e 7h</strong>. A disciplina e a data do próximo compromisso são escolhidas no agendamento.</p>
+      <button id="native-reminders-open" class="btn secondary" type="button" hidden>Gerenciar lembretes do celular</button>
+      <small id="native-reminders-note" class="muted">No computador, o gerenciamento de cobranças nativas fica disponível no APK Android.</small>
+    </div>
+    <p id="notice-permission" class="feedback"></p>
+  </section>
+  <section class="card" id="app-diagnostics" hidden>
+    <div class="section-header compact"><div><h2>🩺 Saúde do aplicativo</h2><p class="muted">Permissões, bateria e situação dos avisos no Android. As verificações não interrompem os estudos.</p></div></div>
+    <div id="app-health-status" class="notice-list" role="status" aria-live="polite">Toque em Verificar agora para conferir seu celular.</div>
+    <div class="button-row" style="margin-top:14px">
+      <button id="app-health-check" type="button" class="btn secondary">🔍 Verificar agora</button>
+      <button id="app-health-battery" type="button" class="btn ghost">⚙️ Otimização de bateria</button>
+      <button id="app-health-permissions" type="button" class="btn ghost">🔔 Permissões Android</button>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:12px">O sistema identifica permissões e notificações ainda agendadas ou visíveis. Ele não consegue garantir que um aviso foi lido nem provar que o Android entregou todos os lembretes pontualmente.</p>
+  </section>
+  <section class="card"><h2>💾 Backup e restauração</h2><p class="muted">Os dados são salvos neste dispositivo. Exporte um backup antes de limpar o navegador ou trocar de celular.</p>
+    <div class="button-row"><button class="btn secondary" id="export">⬇ Exportar backup</button><label class="btn secondary file-label">⬆ Importar backup<input type="file" id="import" accept=".json,application/json" hidden></label></div><p id="backup-status" class="feedback"></p></section>
+  <section class="card"><h2>☁️ Sincronização com Google Drive</h2>
+  <p class="muted">Conecte sua conta Google para compartilhar <strong>planejamento, sessões e etapas concluídas de Ecologia Vegetal</strong> entre notebook e celular. Os arquivos completos de Ecologia Vegetal continuam privados e separados.</p>
+  <p class="muted">Antes da primeira sincronização, recomendamos exportar um backup. O Google Drive armazenará os registros numa área de dados oculta do aplicativo.</p>
+  <label class="field">ID OAuth do aplicativo Web (Google Cloud)
+    <input id="google-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="123456789-abc.apps.googleusercontent.com" style="width:100%;padding:11px;border:1px solid #dfe6df;border-radius:9px">
+  </label>
+  <p class="muted" id="google-oauth-web-help">O Client ID identifica a plataforma e não é uma senha. Não cole aqui um Client Secret nem arquivos de credenciais.</p>
+  <p class="muted" id="google-oauth-android-help" hidden>📱 No APK, a autorização será solicitada pelo Google Play Services, sem navegador incorporado e sem ID OAuth Web. É necessário cadastrar um cliente OAuth do tipo Android no mesmo projeto Google Cloud, com pacote <code>br.com.eusereibiologo.app</code> e o SHA-1 da assinatura do APK.</p>
+  <div id="google-android-diagnostics" class="card" hidden style="margin:12px 0;padding:14px;border:1px solid #cfdfd2">
+    <strong>🔐 Identificação OAuth deste APK</strong>
+    <p class="muted" style="margin:7px 0">Use estes dados públicos para cadastrar um cliente do tipo <strong>Android</strong> no Google Cloud. A impressão digital é calculada no APK instalado.</p>
+    <div class="field">Pacote Android: <code id="google-android-package">Consultando…</code></div>
+    <div class="field">SHA-1 da assinatura: <code id="google-android-sha1" style="overflow-wrap:anywhere">Consultando…</code></div>
+    <p id="google-android-play-services" class="muted"></p>
+    <button type="button" class="btn secondary" id="google-android-copy-sha1">📋 Copiar SHA-1</button>
+    <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Abrir clientes OAuth no Google Cloud</a>
+    <p class="muted">Selecione o mesmo projeto utilizado no computador. Se o aplicativo estiver em teste, adicione sua conta em Google Auth Platform → Público-alvo → Usuários de teste. Não compartilhe chaves nem tokens.</p>
+  </div>
+  <div class="button-row">
+    <button class="btn secondary" id="google-connect">🔐 Conectar Google</button>
+    <button class="btn primary" id="google-sync" disabled>🔄 Sincronizar agora</button>
+    <button class="btn ghost" id="google-disconnect" disabled>Desconectar</button>
+  </div>
+  <p class="feedback" role="status" id="google-sync-status">Aguardando configuração do Google Cloud.</p>
+  <details><summary style="cursor:pointer;color:#326e47;font-weight:700;font-size:13px">Como configurar pela primeira vez</summary>
+  <p class="muted">No <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>, crie um projeto, habilite a Google Drive API e configure a tela de consentimento OAuth (inclua sua conta como usuário de teste, caso o aplicativo esteja em modo de testes). Em Google Auth Platform → Clients, crie um ID OAuth do tipo <strong>Aplicativo Web</strong>. Em <strong>Origens JavaScript autorizadas</strong>, adicione <code>https://brunopdiogo-a11y.github.io</code> — sem o caminho do repositório. Cole o Client ID no campo acima e clique em Conectar Google.</p>
+  </details>
+  <p class="muted">Após conectar sua conta, clique em <strong>Sincronizar agora</strong> uma vez: o aplicativo passa a verificar alterações automaticamente enquanto esta página estiver aberta e a autorização Google estiver válida. Ao reiniciar o aplicativo ou expirar a sessão, reconecte. O progresso de Ecologia Vegetal também é incluído; materiais HTML privados não são enviados. Evite alterações simultâneas em dois aparelhos até termos controle transacional de conflitos.</p>
+  </section>
+  <section class="card"><h2>ℹ️ Sobre</h2><p class="muted">EU SEREI BIOLOGO · Web 0.4.0 · Estrutura preparada para receber Ecologia Vegetal.</p></section>
+</section>
+</main>
+</div>
+</div>
+<nav class="bottom-nav" aria-label="Navegação do celular">
+<button data-view="home" class="selected">🏠<small>Início</small></button>
+<button data-view="courses">📚<small>Disciplinas</small></button>
+<button data-view="planning">📅<small>Planejar</small></button>
+<button data-view="questions">🧠<small>Questões</small></button>
+<button data-view="progress">📊<small>Progresso</small></button>
+<button data-view="notes">📝<small>Anotações</small></button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/native-platform.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+{
+  "name": "eu-serei-biologo",
+  "version": "0.9.6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve www -l 4173",
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.0",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/browser": "8.0.5",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor-community/text-to-speech": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0",
+    "serve": "14.2.5",
+    "esbuild": "^0.25.12",
+    "sharp": "^0.34.3"
+  }
+}
