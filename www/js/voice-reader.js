@@ -346,6 +346,21 @@ export function initStageSpeech(frame, root) {
     setStatus('Parágrafo '+(index+1)+' selecionado. Toque em Ouvir para começar daqui.');
     return true;
   }
+  // Materiais revisados identificam cada parágrafo do desenvolvimento por índice.
+  // Materiais anteriores continuam compatíveis, com busca restrita ao corpo de estudo.
+  function developmentNodes(reader){
+    const body=reader?.querySelector('.studybody');
+    if(!body)return [];
+    return [...body.querySelectorAll('p, li, blockquote')].filter(node=>
+      !node.closest('figure, figcaption, details, [data-speech-skip], .note, .summaryBox, .retPrompt')
+    );
+  }
+  function explicitParagraphIndex(node){
+    const value=node?.getAttribute('data-speech-index');
+    if(value===null||value===undefined||!/^\d+$/.test(value))return -1;
+    const i=Number(value);
+    return Number.isSafeInteger(i)&&i>=0&&i<paragraphs.length?i:-1;
+  }
   function selectFromArticle(event){
     if(!parts.length||stageIndex<0)return;
     const doc=frame.contentDocument;
@@ -354,8 +369,10 @@ export function initStageSpeech(frame, root) {
     const el=original?.nodeType===1?original:original?.parentElement;
     if(!reader||!el||!reader.contains(el))return;
     if(el.closest('button,a,select,input,textarea,[contenteditable="true"]'))return;
-    const node=el.closest('.studybody p');
-    if(!node||!reader.contains(node))return;
+    const node=el.closest('.studybody [data-speech-index], .studybody p, .studybody li, .studybody blockquote');
+    if(!node||!developmentNodes(reader).includes(node))return;
+    const explicit=explicitParagraphIndex(node);
+    if(explicit>=0){chooseParagraph(explicit);return;}
     const content=normalized(node.textContent);
     if(content.length<15)return;
     const index=paragraphs.findIndex(p=>{
@@ -376,11 +393,13 @@ export function initStageSpeech(frame, root) {
       const target=normalized(paragraphs[index]);
       if(!target)return;
       // Não modificamos textos nem a estrutura da aula importada.
-      const candidates=[...reader.querySelectorAll('p, li, blockquote')];
-      const found=candidates.find(node=>{
-        const body=normalized(node.textContent);
-        return body===target || (target.length>35&&(body.includes(target.slice(0,65))||target.includes(body.slice(0,65))));
-      });
+      const candidates=developmentNodes(reader);
+      const found=candidates.find(node=>explicitParagraphIndex(node)===index)||
+        candidates.find(node=>normalized(node.textContent)===target)||
+        candidates.find(node=>{
+          const body=normalized(node.textContent);
+          return body.length>=35&&target.length>=35&&(body.includes(target.slice(0,65))||target.includes(body.slice(0,65)));
+        });
       if(!found)return;
       if(!doc.getElementById('speech-follow-style')){
         const style=doc.createElement('style');style.id='speech-follow-style';
@@ -407,7 +426,13 @@ export function initStageSpeech(frame, root) {
     try{
       const doc=frame.contentDocument;
       if(!doc?.getElementById('view-study')?.classList.contains('on'))return -1;
-      const eyebrow=doc.getElementById('articleReader')?.querySelector('.eyebrow')?.textContent||'';
+      const reader=doc.getElementById('articleReader');
+      const stageId=reader?.dataset.stageId;
+      if(stageId){
+        const index=stages.findIndex(stage=>stage.id===stageId);
+        if(index>=0)return index;
+      }
+      const eyebrow=reader?.querySelector('.eyebrow')?.textContent||'';
       const m=eyebrow.match(/Etapa\s+(\d+)\s+de\s+\d+/i);
       return m?Number(m[1])-1:-1;
     }catch{return -1;}
@@ -434,7 +459,8 @@ export function initStageSpeech(frame, root) {
     stageIndex=next;
     const stage=stages[next];
     if(!stage){parts=[];paragraphs=[];resetButtons();setStatus('Abra uma etapa em Estudos para iniciar a leitura.');return;}
-    paragraphs=(stage.paragraphs||[]).map(p=>String(p||'').replace(/\s+/g,' ').trim()).filter(Boolean);
+    const source=Array.isArray(stage.speechParagraphs)?stage.speechParagraphs:stage.paragraphs;
+    paragraphs=(source||[]).map(p=>String(p||'').replace(/\s+/g,' ').trim()).filter(Boolean);
     parts=paragraphs.flatMap((p,paragraph)=>splitText(p).map(chunk=>({...chunk,paragraph})));
     partIndex=0;
     selectedParagraph=-1;
