@@ -8,7 +8,7 @@ const COURSE_PROGRESS_PREFIX='eu-serei-biologo-course-progress:'; // futuros lei
 const SCOPES='https://www.googleapis.com/auth/drive.appdata';
 const BASE='https://www.googleapis.com/drive/v3/files';
 let token=null,tokenClient=null,syncBusy=false;
-let expiry=0;
+let expiry=0,authorizedClientId=null;
 const isRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const timestamp=x=>Date.parse(x||'')||0;
 const validState=x=>isRecord(x)&&x.schemaVersion===1&&Array.isArray(x.sessions)&&Array.isArray(x.answers)&&isRecord(x.plans)&&isRecord(x.completed);
@@ -152,6 +152,7 @@ export async function connectDrive(clientId,{silent=false}={}){
  }
  const id=String(clientId||'').trim();
  if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id))throw Error('ID OAuth inválido. Use o Client ID Web (não o Client Secret).');
+ if(connected()&&authorizedClientId===id)return true;
  if(silent)throw Error('GOOGLE_INTERACTION_REQUIRED');
  await loadGIS();
  return new Promise((resolve,reject)=>{
@@ -160,12 +161,15 @@ export async function connectDrive(clientId,{silent=false}={}){
    callback:reply=>{
     if(reply.error||!reply.access_token){reject(Error(reply.error||'Autorização não concedida.'));return;}
     token=reply.access_token;
+    authorizedClientId=id;
     expiry=Date.now()+Math.max(0,(Number(reply.expires_in)||3500)-60)*1000;
     resolve(true);
    },
    error_callback:()=>reject(Error('Autorização Google cancelada ou bloqueada.'))
   });
-  tokenClient.requestAccessToken({prompt:'consent'});
+  // Reutiliza o consentimento existente quando o Google permite.
+  // O token continua temporário e somente em memória.
+  tokenClient.requestAccessToken({prompt:''});
  });
 }
 export function connected(){return Boolean(token&&Date.now()<expiry);}
@@ -208,7 +212,7 @@ async function update(id,payload){
   method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:JSON.stringify(payload)
  });
 }
-export async function syncDrive(){
+export async function syncDrive({canApply=()=>true}={}){
  if(syncBusy)throw Error('Sincronização já em andamento.');
  syncBusy=true;
  try{
@@ -237,7 +241,11 @@ export async function syncDrive(){
   if(check.length!==files.length||check[0]?.id!==remoteFile?.id||check[0]?.modifiedTime!==remoteFile?.modifiedTime)throw Error('Os dados do Drive mudaram durante a sincronização. Tente novamente.');
   // Se algum registro local mudou durante a espera pela rede, não sobrescrevê-lo.
   if(JSON.stringify(readState())!==JSON.stringify(local)||JSON.stringify(readEcology())!==JSON.stringify(localEcology)||JSON.stringify(readCourseProgress())!==JSON.stringify(localCourses))throw Error('O estudo mudou durante a sincronização. Nova tentativa necessária.');
+  if(!canApply())throw Error('Sincronização adiada até retornar da disciplina.');
   if(remoteFile)await update(remoteFile.id,payload);else await create(payload);
+  // Uma gravação pode ocorrer enquanto o upload está em curso. Nunca aplicar
+  // um snapshot antigo por cima de um progresso local mais recente.
+  if(!canApply()||JSON.stringify(readState())!==JSON.stringify(local)||JSON.stringify(readEcology())!==JSON.stringify(localEcology)||JSON.stringify(readCourseProgress())!==JSON.stringify(localCourses))throw Error('Dados locais mudaram durante o envio. Serão mesclados na próxima sincronização.');
   // Escreve primeiro o progresso de etapas e depois o estado geral.
   if(ecology!==null)localStorage.setItem(ECOLOGY_KEY,JSON.stringify(ecology));
   for(const [id,progress] of Object.entries(courses))localStorage.setItem(COURSE_PROGRESS_PREFIX+id,JSON.stringify(progress));
@@ -249,4 +257,4 @@ export async function syncLibrary(options){
  const {syncPrivateLibrary}=await import('./library-cloud.js');
  return syncPrivateLibrary(request,options);
 }
-export function disconnectDrive(){token=null;expiry=0;tokenClient=null;}
+export function disconnectDrive(){token=null;expiry=0;tokenClient=null;authorizedClientId=null;}

@@ -36,6 +36,8 @@ for path in dest.rglob("*"):
     # This literal navigation exists in app.js; it is not an HTML attribute.
     if path.name == "app.js":
         text = text.replace("'./ecologia-privada.html'", f"'./ecologia-privada.html?v={commit}'")
+    if path.name == "ecologia-privada.html":
+        text = text.replace("./index.html#courses", f"./index.html?v={commit}#courses")
     path.write_text(text, encoding="utf-8")
 
 print(f"Prepared {dest} with web release version {commit}")

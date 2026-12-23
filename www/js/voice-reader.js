@@ -674,6 +674,7 @@ export function initStageSpeech(frame, root) {
     }
   });
   window.addEventListener('pagehide',()=>stopSpeech(true));
+  window.addEventListener('eusereibiologo:reader-exit',()=>stopSpeech(true));
   if(!synth&&!nativeMode){headerListen.disabled=true;setStatus('Recurso de leitura não disponível neste navegador.');return;}
   root.hidden=false;
   voices();

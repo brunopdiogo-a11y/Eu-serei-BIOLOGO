@@ -63,6 +63,10 @@
 </section>
 <section class="view" id="view-courses">
   <div class="page-heading"><div class="eyebrow">BIBLIOTECA</div><h1>📚 Disciplinas</h1><p>Todo o conteúdo organizado em um só lugar. Começaremos por Ecologia Vegetal.</p></div>
+  <div class="button-row" style="align-items:center;margin:0 0 12px">
+    <span id="course-drive-status" class="muted" role="status">Drive: offline</span>
+    <button type="button" class="btn ghost" id="course-drive-connect">Conectar Google Drive</button>
+  </div>
   <div id="course-cards" class="course-grid"></div>
   <div id="course-detail" class="card hidden"></div>
 </section>
@@ -180,7 +184,7 @@
   <details><summary style="cursor:pointer;color:#326e47;font-weight:700;font-size:13px">Como configurar pela primeira vez</summary>
   <p class="muted">No <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>, crie um projeto, habilite a Google Drive API e configure a tela de consentimento OAuth (inclua sua conta como usuário de teste, caso o aplicativo esteja em modo de testes). Em Google Auth Platform → Clients, crie um ID OAuth do tipo <strong>Aplicativo Web</strong>. Em <strong>Origens JavaScript autorizadas</strong>, adicione <code>https://brunopdiogo-a11y.github.io</code> — sem o caminho do repositório. Cole o Client ID no campo acima e clique em Conectar Google.</p>
   </details>
-  <p class="muted">Após conectar sua conta, clique em <strong>Sincronizar agora</strong> uma vez: o aplicativo passa a verificar alterações automaticamente enquanto esta página estiver aberta e a autorização Google estiver válida. Ao reiniciar o aplicativo ou expirar a sessão, reconecte. O progresso de Ecologia Vegetal também é incluído; materiais HTML privados não são enviados. Evite alterações simultâneas em dois aparelhos até termos controle transacional de conflitos.</p>
+  <p class="muted">Após conectar sua conta, clique em <strong>Sincronizar agora</strong> uma vez: o aplicativo passa a verificar alterações automaticamente enquanto esta página estiver aberta e a autorização Google estiver válida. No notebook, abrir e voltar de uma disciplina mantém a autorização ativa; a sincronização do progresso ocorre ao retornar. Se você fechar ou recarregar a página, ou se a sessão expirar, reconecte. O progresso e a biblioteca privada são sincronizados separadamente, na área de dados do aplicativo, nunca no GitHub. Evite alterações simultâneas em dois aparelhos até termos controle transacional de conflitos.</p>
   </section>
   <section class="card"><h2>ℹ️ Sobre</h2><p class="muted">EU SEREI BIOLOGO · Web 0.4.0 · Estrutura preparada para receber Ecologia Vegetal.</p></section>
 </section>

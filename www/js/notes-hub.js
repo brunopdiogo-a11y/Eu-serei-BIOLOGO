@@ -1,6 +1,6 @@
 /* Caderno geral. Reúne somente notas dos registros locais de cada disciplina.
    Sincronização e backup existentes já incluem esses registros. */
-export function initNotesHub({courses,onChanged}){
+export function initNotesHub({courses,onChanged,onOpenCourse}){
  const $=id=>document.getElementById(id);
  const filter=$('notes-course-filter'),search=$('notes-search'),collection=$('notes-collection');
  const summary=$('notes-summary'),feedback=$('notes-feedback'),editor=$('notes-editor');
@@ -50,7 +50,8 @@ export function initNotesHub({courses,onChanged}){
   const context={courseId,stageId:String(note.stageId||''),
     stage:String(note.stage||''),excerpt:String(note.excerpt||'').slice(0,1800)};
   sessionStorage.setItem('eusereibiologo-open-note-v1',JSON.stringify(context));
-  location.href='./ecologia-privada.html?from=notes';
+  if(onOpenCourse)onOpenCourse(courseId,{fromNotes:true});
+  else location.href='./ecologia-privada.html?from=notes';
  }
  function startEdit(entry){
   editing={courseId:entry.courseId,id:entry.note.id};

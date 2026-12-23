@@ -169,7 +169,7 @@ function showCourse(c){
   const status=document.createElement('p');status.className='feedback';status.textContent='Verificando sua biblioteca privada…';detail.append(status);
   const box=document.createElement('div');box.className='button-row';
   const open=document.createElement('button');open.className='btn primary';open.textContent='📖 Abrir '+c.title;open.disabled=true;
-  open.addEventListener('click',()=>location.href='./ecologia-privada.html?course='+encodeURIComponent(c.id));
+  open.addEventListener('click',()=>openCourseReader(c.id));
   const label=document.createElement('label');label.className='btn secondary file-label';label.textContent='⬆ Importar HTML completo';
   const input=document.createElement('input');input.type='file';input.accept='.html,text/html';input.hidden=true;label.append(input);
   let materialEditing=false;
@@ -449,6 +449,55 @@ if(nativeGoogleDrive){
 }
 
 let driveModule=null,autoSyncEnabled=false,autoTimer=null,autoInProgress=false,queuedChanges=false;
+let activeReader=null;
+let readerPreviousFocus=null;
+let readerPreviousOverflow='';
+function openCourseReader(id,{fromNotes=false}={}){
+ if(!courses.some(c=>c.id===id)||activeReader)return;
+ const url=new URL('./ecologia-privada.html',location.href);
+ url.searchParams.set('course',id);
+ if(fromNotes)url.searchParams.set('from','notes');
+ // O WebView nativo conserva sua navegação e ponte de plugins originais.
+ if(nativeGoogleDrive){location.href=url.href;return;}
+ readerPreviousFocus=document.activeElement;
+ readerPreviousOverflow=document.body.style.overflow;
+ const frame=document.createElement('iframe');
+ frame.title='Estudo · '+course(id).title;
+ frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#fff;z-index:100001;';
+ activeReader=frame;
+ clearTimeout(autoTimer);
+ if(timerRunning)stopTimer();
+ closeFloatingNotes();
+ document.querySelector('.app').inert=true;
+ document.querySelector('.bottom-nav').inert=true;
+ document.body.style.overflow='hidden';
+ url.searchParams.set('embedded','1');
+ frame.src=url.href;
+ document.body.append(frame);
+ frame.focus();
+}
+function returnToCourses(){
+ if(!activeReader)return;
+ const frame=activeReader;activeReader=null;
+ frame.remove();
+ document.querySelector('.app').inert=false;
+ document.querySelector('.bottom-nav').inert=false;
+ document.body.style.overflow=readerPreviousOverflow;
+ state=readState();
+ navigate('courses');
+ $('course-detail').classList.add('hidden');
+ refreshCourseMaterial=null;
+ const focus=readerPreviousFocus?.isConnected&&readerPreviousFocus.offsetParent!==null
+  ?readerPreviousFocus:$('course-cards').querySelector('button');
+ focus?.focus({preventScroll:true});
+ readerPreviousFocus=null;
+ // O leitor pode ter gravado progresso, notas e tempo. Sincronize a cópia
+ // mais recente somente depois de sair, sem recriar a sessão OAuth.
+ scheduleCloudSync(100);
+}
+window.addEventListener('message',event=>{
+ if(activeReader&&event.source===activeReader.contentWindow&&event.origin===location.origin&&event.data?.type==='eusereibiologo:return-courses')returnToCourses();
+});
 /* Entrada inteligente: verificação silenciosa no Android; escolha explícita
    entre sincronizar e estudar offline. Nunca bloqueia acesso por falta de rede. */
 const gate=$('entry-gate'),gateConnect=$('entry-connect'),gateOffline=$('entry-offline');
@@ -459,6 +508,7 @@ function enterApp(){
  if(gateFinished)return;
  gateFinished=true;document.body.classList.remove('entry-pending');
  gate.hidden=true;
+ refreshDriveIndicator();
  state=readState();render();fillPlan();
 }
 function gateError(error){
@@ -474,6 +524,7 @@ async function authorizeAndEnter({silent=false}={}){
   gateStatus('☁️','Conectando ao Google Drive…','Verificando a autorização e buscando seu progresso.');
   driveModule=await import('./google-drive-sync.js');
   await driveModule.connectDrive(gdInput.value.trim(),{silent});
+  if(gateFinished){driveModule.disconnectDrive();return false;}
   if(!nativeGoogleDrive)localStorage.setItem('eu-serei-biologo-google-client-id',gdInput.value.trim());
   gdSync.disabled=false;gdDisconnect.disabled=false;
   autoSyncEnabled=true;
@@ -514,7 +565,18 @@ async function initializeEntry(){
  }
 }
 
-function syncStatus(message){gdStatus.textContent=message;}
+function refreshDriveIndicator(){
+ const ready=autoSyncEnabled&&driveModule?.connected();
+ $('course-drive-status').textContent=ready
+  ?(navigator.onLine?'Drive conectado':'Drive autorizado · sem internet')
+  :'Drive offline · dados salvos neste dispositivo';
+ $('course-drive-connect').hidden=Boolean(ready);
+}
+$('course-drive-connect').addEventListener('click',()=>{
+ if(!nativeGoogleDrive&&!gdInput.value.trim()){navigate('settings');gdInput.focus();return;}
+ navigate('settings');gdConnect.click();
+});
+function syncStatus(message){gdStatus.textContent=message;refreshDriveIndicator();}
 const libraryStatus=document.createElement('p');
 libraryStatus.className='feedback';libraryStatus.setAttribute('role','status');
 gdStatus.insertAdjacentElement('afterend',libraryStatus);
@@ -532,16 +594,22 @@ async function runMaterialSync(){
  finally{libraryBusy=false;if(libraryQueued&&autoSyncEnabled)scheduleCloudSync(6000);}
 }
 function scheduleCloudSync(delay=2500){
- if(!autoSyncEnabled||!driveModule?.connected()||!navigator.onLine)return;
+ if(!autoSyncEnabled)return;
  queuedChanges=true;
+ if(activeReader||!navigator.onLine)return;
+ if(!driveModule?.connected()){markDriveExpired();return;}
  clearTimeout(autoTimer);
  autoTimer=setTimeout(()=>{runCloudSync(true);},delay);
 }
+function markDriveExpired(){
+ autoSyncEnabled=false;gdSync.disabled=true;
+ syncStatus('⚠️ Sessão Google expirada. Clique em Conectar para renovar a autorização. Seus dados continuam salvos.');
+}
 async function runCloudSync(automatic=false){
+ if(activeReader){queuedChanges=true;return;}
  if(autoInProgress){queuedChanges=true;return;}
  if(!driveModule?.connected()){
-  autoSyncEnabled=false;gdSync.disabled=true;
-  syncStatus('⚠️ Conexão Google expirada. Reconecte para continuar a sincronização.');
+  markDriveExpired();
   return;
  }
  if(!navigator.onLine){
@@ -551,7 +619,7 @@ async function runCloudSync(automatic=false){
  autoInProgress=true;queuedChanges=false;gdSync.disabled=true;
  if(!automatic)syncStatus('Consultando Google Drive e preservando cópia local…');
  try{
-  const result=await driveModule.syncDrive();
+  const result=await driveModule.syncDrive({canApply:()=>!activeReader&&autoSyncEnabled});
   state=readState();render();fillPlan();
   syncStatus('✅ Google Drive: '+new Date(result.at).toLocaleString('pt-BR')+' · '+result.plans+' plano(s), '+result.sessions+' sessões, '+result.stages+' etapas concluídas. Sincronização automática ativa nesta sessão.');
   autoSyncEnabled=true;
@@ -559,12 +627,12 @@ async function runCloudSync(automatic=false){
   return true;
  }catch(err){
   syncStatus('⚠️ Não sincronizado: '+(err?.message||String(err))+' Dados locais preservados.');
-  if(!driveModule.connected())autoSyncEnabled=false;
+  if(!driveModule.connected())markDriveExpired();
   return false;
  }finally{
   autoInProgress=false;
   gdSync.disabled=!driveModule?.connected();
-  if(queuedChanges&&autoSyncEnabled)scheduleCloudSync(6000);
+  if(queuedChanges&&autoSyncEnabled&&!activeReader)scheduleCloudSync(6000);
  }
 }
 gdConnect.addEventListener('click',async()=>{
@@ -589,7 +657,8 @@ gdDisconnect.addEventListener('click',()=>{
  driveModule?.disconnectDrive();gdSync.disabled=true;gdDisconnect.disabled=true;
  syncStatus('Google desconectado. Seus dados continuam salvos neste dispositivo.');
 });
-window.addEventListener('online',()=>scheduleCloudSync(1200));
+window.addEventListener('online',()=>{refreshDriveIndicator();scheduleCloudSync(1200);});
+window.addEventListener('offline',refreshDriveIndicator);
 window.addEventListener('focus',()=>scheduleCloudSync(1200));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleCloudSync(1200);});
 window.addEventListener('storage',event=>{
@@ -598,7 +667,7 @@ window.addEventListener('storage',event=>{
 // Verificação periódica ajuda a captar gravações feitas na página de leitura.
 setInterval(()=>{if(!document.hidden)scheduleCloudSync(60000);},90000);
 
-notesHub=initNotesHub({courses,onChanged:()=>scheduleCloudSync(2000)});
+notesHub=initNotesHub({courses,onChanged:()=>scheduleCloudSync(2000),onOpenCourse:openCourseReader});
 fillSelectors();fillPlan();paintTimer();render();
 window.addEventListener('pageshow',()=>{state=readState();render();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){state=readState();render();}});
